@@ -1,0 +1,28 @@
+{% extends "logger/base.html" %}
+
+{% block content %}
+<div class="content-center">
+    <div class="glass" style="max-width: 600px; width: 100%; padding: 2.5rem;">
+        <h2 style="margin-bottom: 1.5rem;">Log a Micro-Decision</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: var(--danger); margin-top: 0.5rem; font-size: 0.875rem;">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Log</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
