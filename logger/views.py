@@ -1,6 +1,8 @@
-from django.shortcuts import render, redirect
+import json
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from .models import UserProfile, DecisionLog, CognitivePrompt
 from .forms import UserProfileForm, DecisionLogForm, CustomUserCreationForm
 from django.db.models import Avg
@@ -51,6 +53,11 @@ def dashboard(request):
 
     user_logs = DecisionLog.objects.filter(user=request.user).order_by('-created_at')[:5]
     
+    # Chart Data Preparation
+    chart_logs = DecisionLog.objects.filter(user=request.user).order_by('-created_at')[:20][::-1]
+    chart_labels = [log.created_at.strftime('%m-%d %H:%M') for log in chart_logs]
+    chart_data = [log.regret_rating for log in chart_logs]
+    
     # Community Insights: Aggregating by profession
     community_logs = DecisionLog.objects.filter(user__userprofile__profession=profile.profession)
     
@@ -64,6 +71,8 @@ def dashboard(request):
     context = {
         'profile': profile,
         'user_logs': user_logs,
+        'chart_labels': json.dumps(chart_labels),
+        'chart_data': json.dumps(chart_data),
         'avg_regret': avg_regret,
         'common_situations': common_situations,
         'cognitive_prompts': cognitive_prompts,
@@ -83,3 +92,31 @@ def log_decision(request):
     else:
         form = DecisionLogForm()
     return render(request, 'logger/log_decision.html', {'form': form})
+
+@login_required
+def log_history(request):
+    logs_list = DecisionLog.objects.filter(user=request.user).order_by('-created_at')
+    paginator = Paginator(logs_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'logger/log_history.html', {'page_obj': page_obj})
+
+@login_required
+def edit_log(request, log_id):
+    log_entry = get_object_or_404(DecisionLog, id=log_id, user=request.user)
+    if request.method == 'POST':
+        form = DecisionLogForm(request.POST, instance=log_entry)
+        if form.is_valid():
+            form.save()
+            return redirect('log_history')
+    else:
+        form = DecisionLogForm(instance=log_entry)
+    return render(request, 'logger/edit_log.html', {'form': form, 'log': log_entry})
+
+@login_required
+def delete_log(request, log_id):
+    log_entry = get_object_or_404(DecisionLog, id=log_id, user=request.user)
+    if request.method == 'POST':
+        log_entry.delete()
+        return redirect('log_history')
+    return render(request, 'logger/delete_log.html', {'log': log_entry})

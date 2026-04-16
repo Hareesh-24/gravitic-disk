@@ -1,0 +1,59 @@
+{% extends "logger/base.html" %}
+
+{% block content %}
+<div class="glass" style="padding: 2rem; margin-bottom: 2rem;">
+    <h2 style="margin-bottom: 1.5rem;">Your Log History</h2>
+    
+    {% if page_obj %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for log in page_obj %}
+            <div style="background: var(--input-bg); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div>
+                        <strong style="font-size: 1.1rem;">{{ log.situation }}</strong>
+                        <span style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+                            {{ log.created_at|date:"F j, Y, g:i a" }}
+                        </span>
+                    </div>
+                    <span style="color: {% if log.regret_rating > 5 %}var(--danger){% else %}var(--success){% endif %}; font-weight: bold; font-size: 1.1rem; background: rgba(0,0,0,0.2); padding: 0.25rem 0.75rem; border-radius: 50px;">
+                        Regret: {{ log.regret_rating }}/10
+                    </span>
+                </div>
+                
+                <p style="margin: 0 0 0.5rem 0; color: var(--text-main);"><strong>Choice:</strong> {{ log.decision_text }}</p>
+                <p style="margin: 0 0 1rem 0; color: var(--text-muted);"><strong>Outcome:</strong> {{ log.outcome_text }}</p>
+                
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'edit_log' log.id %}" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.9rem;">Edit</a>
+                    <a href="{% url 'delete_log' log.id %}" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.9rem; border-color: var(--danger); color: var(--danger);">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        <div style="margin-top: 2rem; display: flex; justify-content: center; align-items: center;">
+            <span class="step-links">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1" class="btn btn-secondary" style="padding: 0.3rem 0.8rem;">&laquo; First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 0.3rem 0.8rem;">Prev</a>
+                {% endif %}
+
+                <span class="current" style="margin: 0 1rem;">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 0.3rem 0.8rem;">Next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-secondary" style="padding: 0.3rem 0.8rem;">Last &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 3rem;">
+            <p>You haven't logged any decisions yet.</p>
+            <a href="{% url 'log_decision' %}" class="btn btn-primary" style="margin-top: 1rem;">Log First Decision</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

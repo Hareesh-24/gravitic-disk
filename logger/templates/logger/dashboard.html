@@ -11,6 +11,11 @@
     </a>
 </div>
 
+<div class="glass" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1rem;">Your Regret Trend</h3>
+    <canvas id="regretChart" height="80"></canvas>
+</div>
+
 <div class="grid-2" style="margin-bottom: 2rem;">
     <!-- Personal Area -->
     <div class="glass" style="padding: 1.5rem;">
@@ -71,4 +76,58 @@
     </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const labels = {{ chart_labels|safe }};
+    const data = {{ chart_data|safe }};
+    
+    // Set default Chart.js colors to fit our dark theme
+    Chart.defaults.color = '#a0aec0';
+    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+    const ctx = document.getElementById('regretChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Regret Rating',
+                data: data,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#764ba2',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#764ba2'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}

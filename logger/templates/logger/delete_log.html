@@ -1,0 +1,14 @@
+{% extends "logger/base.html" %}
+
+{% block content %}
+<div class="glass form-container login-wrapper" style="text-align: center;">
+    <h2 style="margin-bottom: 1.5rem; color: var(--danger);">Delete Log?</h2>
+    <p style="margin-bottom: 2rem;">Are you sure you want to delete the log for situation: <br><strong style="color: var(--text-main);">"{{ log.situation }}"</strong>?</p>
+    
+    <form method="post" style="display: flex; gap: 1rem; justify-content: center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary" style="background: var(--danger); border-color: var(--danger);">Yes, Delete</button>
+        <a href="{% url 'log_history' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
